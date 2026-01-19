@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}{{ article.title }} — База знаний{% endblock %}
+
+{% block content %}
+<article class="article-full">
+    <header class="article-header">
+        <h1>{{ article.title }}</h1>
+        <div class="meta">
+            {% if article.category %}
+            <a href="{{ url_for('categories.view', id=article.category.id) }}" class="category">
+                {{ article.category.icon or '📁' }} {{ article.category.name }}
+            </a>
+            {% endif %}
+            <span class="date">{{ article.updated_at.strftime('%d.%m.%Y') if article.updated_at else '' }}</span>
+        </div>
+        <div class="tags">
+            {% for tag in article.tags %}
+            <span class="tag tag-{{ tag.tag_type }}">{{ tag.name }}</span>
+            {% endfor %}
+        </div>
+    </header>
+
+    {% if article.short_desc %}
+    <div class="short-desc">
+        <strong>Кратко:</strong> {{ article.short_desc }}
+    </div>
+    {% endif %}
+
+    {% if article.content %}
+    <section class="article-content">
+        <h2>Описание</h2>
+        <div class="content">{{ article.content | safe }}</div>
+    </section>
+    {% endif %}
+
+    {% if article.solution %}
+    <section class="article-solution">
+        <h2>Решение</h2>
+        <div class="solution">{{ article.solution | safe }}</div>
+    </section>
+    {% endif %}
+
+    {% if article.related_articles %}
+    <section class="related">
+        <h2>Связанные статьи</h2>
+        <ul>
+            {% for related in article.related_articles %}
+            <li><a href="{{ url_for('articles.view', id=related.id) }}">{{ related.title }}</a></li>
+            {% endfor %}
+        </ul>
+    </section>
+    {% endif %}
+
+    {% if current_user.is_authenticated and current_user.role == 'admin' %}
+    <footer class="article-actions">
+        <a href="{{ url_for('articles.edit', id=article.id) }}" class="btn">✏️ Редактировать</a>
+        <form action="{{ url_for('articles.delete', id=article.id) }}" method="POST" style="display:inline;"
+            onsubmit="return confirm('Удалить статью?')">
+            <button type="submit" class="btn btn-danger">🗑️ Удалить</button>
+        </form>
+    </footer>
+    {% endif %}
+</article>
+{% endblock %}

@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block title %}Главная — База знаний{% endblock %}
+
+{% block content %}
+<div class="page-layout">
+    <aside class="sidebar">
+        <h3>Категории</h3>
+        <ul class="category-tree">
+            {% for category in categories %}
+            <li>
+                <a href="{{ url_for('categories.view', id=category.id) }}">
+                    {{ category.icon or '📁' }} {{ category.name }}
+                </a>
+                {% if category.children %}
+                <ul>
+                    {% for child in category.children %}
+                    <li>
+                        <a href="{{ url_for('categories.view', id=child.id) }}">
+                            {{ child.icon or '📄' }} {{ child.name }}
+                        </a>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% endif %}
+            </li>
+            {% endfor %}
+        </ul>
+    </aside>
+
+    <section class="content">
+        {% if query %}
+        <h1>Результаты поиска: "{{ query }}"</h1>
+        {% else %}
+        <h1>Последние статьи</h1>
+        {% endif %}
+
+        {% if articles.items %}
+        <div class="articles-list">
+            {% for article in articles.items %}
+            <article class="article-card">
+                <h2><a href="{{ url_for('articles.view', id=article.id) }}">{{ article.title }}</a></h2>
+                {% if article.short_desc %}
+                <p class="short-desc">{{ article.short_desc }}</p>
+                {% endif %}
+                <div class="meta">
+                    {% if article.category %}
+                    <span class="category">{{ article.category.name }}</span>
+                    {% endif %}
+                    {% for tag in article.tags %}
+                    <span class="tag tag-{{ tag.tag_type }}">{{ tag.name }}</span>
+                    {% endfor %}
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+
+        <!-- Pagination -->
+        <div class="pagination">
+            {% if articles.has_prev %}
+            <a href="{{ url_for('main.index', page=articles.prev_num, q=query) }}">← Назад</a>
+            {% endif %}
+            <span>Страница {{ articles.page }} из {{ articles.pages }}</span>
+            {% if articles.has_next %}
+            <a href="{{ url_for('main.index', page=articles.next_num, q=query) }}">Далее →</a>
+            {% endif %}
+        </div>
+        {% else %}
+        <p class="empty">Статьи не найдены</p>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}
