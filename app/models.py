@@ -102,3 +102,58 @@ class Article(db.Model):
 
     def __repr__(self):
         return f'<Article {self.title}>'
+
+    @classmethod
+    def search(cls, query, page=1, per_page=20):
+        """Full-text search using FTS5"""
+        if not query:
+            return cls.query.order_by(cls.updated_at.desc()).paginate(page=page, per_page=per_page)
+            
+        # Search query execution
+        # We join with the original table to get full objects
+        return cls.query.join(
+            db.aliased(cls, name='fts_q'),
+            cls.id == db.text("articles_fts.rowid")
+        ).filter(
+            db.text("articles_fts MATCH :query")
+        ).params(query=f"{query}*").paginate(page=page, per_page=per_page)
+
+# FTS5 Setup triggers
+from sqlalchemy import event, DDL
+
+# Trigger to create virtual table after Article table is created
+create_fts_table = DDL("""
+    CREATE VIRTUAL TABLE IF NOT EXISTS articles_fts USING fts5(
+        title, short_desc, content, solution,
+        content='articles', content_rowid='id'
+    );
+""")
+
+# Triggers to keep FTS index updated
+trigger_insert = DDL("""
+    CREATE TRIGGER IF NOT EXISTS articles_ai AFTER INSERT ON articles BEGIN
+        INSERT INTO articles_fts(rowid, title, short_desc, content, solution) 
+        VALUES (new.id, new.title, new.short_desc, new.content, new.solution);
+    END;
+""")
+
+trigger_delete = DDL("""
+    CREATE TRIGGER IF NOT EXISTS articles_ad AFTER DELETE ON articles BEGIN
+        INSERT INTO articles_fts(articles_fts, rowid, title, short_desc, content, solution) 
+        VALUES('delete', old.id, old.title, old.short_desc, old.content, old.solution);
+    END;
+""")
+
+trigger_update = DDL("""
+    CREATE TRIGGER IF NOT EXISTS articles_au AFTER UPDATE ON articles BEGIN
+        INSERT INTO articles_fts(articles_fts, rowid, title, short_desc, content, solution) 
+        VALUES('delete', old.id, old.title, old.short_desc, old.content, old.solution);
+        INSERT INTO articles_fts(rowid, title, short_desc, content, solution) 
+        VALUES (new.id, new.title, new.short_desc, new.content, new.solution);
+    END;
+""")
+
+event.listen(Article.__table__, 'after_create', create_fts_table)
+event.listen(Article.__table__, 'after_create', trigger_insert)
+event.listen(Article.__table__, 'after_create', trigger_delete)
+event.listen(Article.__table__, 'after_create', trigger_update)

@@ -12,11 +12,8 @@ def index():
     page = request.args.get('page', 1, type=int)
     
     if query:
-        # Full-text search will be implemented in feature/fts5-search
-        articles = Article.query.filter(
-            Article.title.ilike(f'%{query}%') |
-            Article.content.ilike(f'%{query}%')
-        ).paginate(page=page, per_page=20)
+        # Full-text search using FTS5
+        articles = Article.search(query, page=page)
     else:
         articles = Article.query.order_by(
             Article.updated_at.desc()
