@@ -22,7 +22,7 @@ def init_db():
             print("Creating admin user...")
             admin = User(
                 username='admin',
-                password_hash=generate_password_hash('admin123'),
+                password_hash=generate_password_hash('1111'),
                 role='admin'
             )
             db.session.add(admin)

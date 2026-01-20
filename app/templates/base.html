@@ -8,28 +8,29 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/markdown.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/tags.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
 </head>
 
 <body>
     <header class="header">
         <div class="container">
             <a href="{{ url_for('main.index') }}" class="logo">📚 База знаний</a>
-            <nav class="nav">
-                <form action="{{ url_for('main.index') }}" method="GET" class="search-form">
+            <div class="nav">
+                <form action="{{ url_for('main.search') }}" method="GET" class="search-form">
                     <input type="text" name="q" placeholder="Поиск..." value="{{ request.args.get('q', '') }}">
                     <button type="submit">🔍</button>
                 </form>
+
                 {% if current_user.is_authenticated %}
+                <span class="user-info">👤 {{ current_user.username }}</span>
                 {% if current_user.role == 'admin' %}
-                <a href="{{ url_for('articles.create') }}" class="btn btn-primary">+ Статья</a>
-                <a href="{{ url_for('categories.manage') }}">Категории</a>
+                <a href="{{ url_for('articles.create') }}" class="btn-sm" style="text-decoration:none;">➕ Статья</a>
                 {% endif %}
-                <span class="user-info">{{ current_user.username }}</span>
                 <a href="{{ url_for('auth.logout') }}">Выход</a>
                 {% else %}
                 <a href="{{ url_for('auth.login') }}">Вход</a>
                 {% endif %}
-            </nav>
+            </div>
         </div>
     </header>
 

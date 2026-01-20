@@ -20,9 +20,9 @@ def login():
         user = User.query.filter_by(username=username).first()
         
         if user and check_password_hash(user.password_hash, password):
-            login_user(user, remember=request.form.get('remember'))
+            login_user(user)
             next_page = request.args.get('next')
-            flash(f'Добро пожаловать, {user.username}!', 'success')
+            flash('Вы успешно вошли в систему', 'success')
             return redirect(next_page or url_for('main.index'))
         
         flash('Неверное имя пользователя или пароль', 'error')
