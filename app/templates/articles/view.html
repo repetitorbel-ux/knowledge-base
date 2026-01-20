@@ -4,15 +4,24 @@
 
 {% block content %}
 <article class="article-full">
+    <div class="breadcrumbs">
+        <a href="{{ url_for('main.index') }}">Главная</a>
+        {% if article.category %}
+        {% if article.category.parent %}
+        <span class="separator">/</span>
+        <a href="{{ url_for('categories.view', id=article.category.parent.id) }}">{{ article.category.parent.name }}</a>
+        {% endif %}
+        <span class="separator">/</span>
+        <a href="{{ url_for('categories.view', id=article.category.id) }}">{{ article.category.name }}</a>
+        {% endif %}
+    </div>
+
     <header class="article-header">
         <h1>{{ article.title }}</h1>
         <div class="meta">
-            {% if article.category %}
-            <a href="{{ url_for('categories.view', id=article.category.id) }}" class="category">
-                {{ article.category.icon or '📁' }} {{ article.category.name }}
-            </a>
-            {% endif %}
-            <span class="date">{{ article.updated_at.strftime('%d.%m.%Y') if article.updated_at else '' }}</span>
+            <span class="author">👤 {{ article.author.username if article.author else 'System' }}</span>
+            <span class="date">📅 {{ article.updated_at.strftime('%d.%m.%Y %H:%M') if article.updated_at else ''
+                }}</span>
         </div>
         <div class="tags">
             {% for tag in article.tags %}
@@ -27,17 +36,17 @@
     </div>
     {% endif %}
 
-    {% if article.content %}
+    {% if content_html %}
     <section class="article-content">
         <h2>Описание</h2>
-        <div class="content">{{ article.content | safe }}</div>
+        <div class="content markdown-body">{{ content_html | safe }}</div>
     </section>
     {% endif %}
 
-    {% if article.solution %}
+    {% if solution_html %}
     <section class="article-solution">
         <h2>Решение</h2>
-        <div class="solution">{{ article.solution | safe }}</div>
+        <div class="solution markdown-body">{{ solution_html | safe }}</div>
     </section>
     {% endif %}
 

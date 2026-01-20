@@ -1,6 +1,8 @@
 """Article routes - CRUD operations"""
 from flask import Blueprint, render_template, request, redirect, url_for, flash
 from flask_login import login_required, current_user
+import markdown
+import bleach
 from app import db
 from app.models import Article, Category, Tag
 
@@ -11,7 +13,36 @@ articles_bp = Blueprint('articles', __name__)
 def view(id):
     """View single article"""
     article = Article.query.get_or_404(id)
-    return render_template('articles/view.html', article=article)
+    
+    # Render Markdown
+    md_extensions = ['fenced_code', 'tables', 'nl2br']
+    
+    content_html = None
+    if article.content:
+        # Allow specific tags and attributes for safety
+        allowed_tags = bleach.sanitizer.ALLOWED_TAGS + [
+            'p', 'br', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 
+            'table', 'thead', 'tbody', 'tr', 'th', 'td',
+            'pre', 'code', 'img', 'blockquote', 'ul', 'ol', 'li', 'hr'
+        ]
+        allowed_attrs = {
+            '*': ['class', 'id'],
+            'img': ['src', 'alt', 'title'],
+            'a': ['href', 'title', 'target']
+        }
+        
+        raw_html = markdown.markdown(article.content, extensions=md_extensions)
+        content_html = bleach.clean(raw_html, tags=allowed_tags, attributes=allowed_attrs)
+
+    solution_html = None
+    if article.solution:
+        raw_solution = markdown.markdown(article.solution, extensions=md_extensions)
+        solution_html = bleach.clean(raw_solution, tags=allowed_tags, attributes=allowed_attrs)
+    
+    return render_template('articles/view.html', 
+                         article=article,
+                         content_html=content_html,
+                         solution_html=solution_html)
 
 
 @articles_bp.route('/new', methods=['GET', 'POST'])

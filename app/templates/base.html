@@ -1,11 +1,14 @@
 <!DOCTYPE html>
 <html lang="ru">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}База знаний{% endblock %}</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/markdown.css') }}">
 </head>
+
 <body>
     <header class="header">
         <div class="container">
@@ -16,14 +19,14 @@
                     <button type="submit">🔍</button>
                 </form>
                 {% if current_user.is_authenticated %}
-                    {% if current_user.role == 'admin' %}
-                        <a href="{{ url_for('articles.create') }}" class="btn btn-primary">+ Статья</a>
-                        <a href="{{ url_for('categories.manage') }}">Категории</a>
-                    {% endif %}
-                    <span class="user-info">{{ current_user.username }}</span>
-                    <a href="{{ url_for('auth.logout') }}">Выход</a>
+                {% if current_user.role == 'admin' %}
+                <a href="{{ url_for('articles.create') }}" class="btn btn-primary">+ Статья</a>
+                <a href="{{ url_for('categories.manage') }}">Категории</a>
+                {% endif %}
+                <span class="user-info">{{ current_user.username }}</span>
+                <a href="{{ url_for('auth.logout') }}">Выход</a>
                 {% else %}
-                    <a href="{{ url_for('auth.login') }}">Вход</a>
+                <a href="{{ url_for('auth.login') }}">Вход</a>
                 {% endif %}
             </nav>
         </div>
@@ -32,13 +35,13 @@
     <main class="main">
         <div class="container">
             {% with messages = get_flashed_messages(with_categories=true) %}
-                {% if messages %}
-                    {% for category, message in messages %}
-                        <div class="alert alert-{{ category }}">{{ message }}</div>
-                    {% endfor %}
-                {% endif %}
+            {% if messages %}
+            {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">{{ message }}</div>
+            {% endfor %}
+            {% endif %}
             {% endwith %}
-            
+
             {% block content %}{% endblock %}
         </div>
     </main>
@@ -51,4 +54,5 @@
 
     <script src="{{ url_for('static', filename='js/main.js') }}"></script>
 </body>
+
 </html>
