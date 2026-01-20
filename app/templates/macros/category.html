@@ -1,0 +1,14 @@
+{% macro render_category(category) %}
+<li>
+    <a href="{{ url_for('categories.view', id=category.id) }}">
+        {{ category.icon or '📁' }} {{ category.name }}
+    </a>
+    {% if category.children.count() > 0 %}
+    <ul>
+        {% for child in category.children %}
+            {{ render_category(child) }}
+        {% endfor %}
+    </ul>
+    {% endif %}
+</li>
+{% endmacro %}

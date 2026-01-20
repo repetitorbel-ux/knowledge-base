@@ -6,24 +6,10 @@
 <div class="page-layout">
     <aside class="sidebar">
         <h3>Категории</h3>
+        {% from "macros/category.html" import render_category %}
         <ul class="category-tree">
             {% for category in categories %}
-            <li>
-                <a href="{{ url_for('categories.view', id=category.id) }}">
-                    {{ category.icon or '📁' }} {{ category.name }}
-                </a>
-                {% if category.children %}
-                <ul>
-                    {% for child in category.children %}
-                    <li>
-                        <a href="{{ url_for('categories.view', id=child.id) }}">
-                            {{ child.icon or '📄' }} {{ child.name }}
-                        </a>
-                    </li>
-                    {% endfor %}
-                </ul>
-                {% endif %}
-            </li>
+            {{ render_category(category) }}
             {% endfor %}
         </ul>
     </aside>
