@@ -62,11 +62,19 @@ def create():
             category_id=request.form.get('category_id'),
             author_id=current_user.id
         )
+        
+        # Handle tags
+        tag_ids = request.form.getlist('tags')
+        if tag_ids:
+            article.tags = Tag.query.filter(Tag.id.in_(tag_ids)).all()
+            
         db.session.add(article)
         db.session.commit()
         flash('Статья создана', 'success')
         return redirect(url_for('articles.view', id=article.id))
     
+    categories = Category.query.filter_by(parent_id=None).all() # Better to fetch hierarchy if possible or linear list
+    # For dropdown we might want all categories, maybe sorted
     categories = Category.query.all()
     tags = Tag.query.all()
     return render_template('articles/edit.html', 
@@ -91,6 +99,11 @@ def edit(id):
         article.content = request.form.get('content', '')
         article.solution = request.form.get('solution', '')
         article.category_id = request.form.get('category_id')
+        
+        # Handle tags
+        tag_ids = request.form.getlist('tags')
+        article.tags = Tag.query.filter(Tag.id.in_(tag_ids)).all()
+        
         db.session.commit()
         flash('Статья обновлена', 'success')
         return redirect(url_for('articles.view', id=article.id))

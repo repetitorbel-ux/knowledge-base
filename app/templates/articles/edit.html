@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}
+{% if article %}Редактирование: {{ article.title }}{% else %}Новая статья{% endif %} — База знаний
+{% endblock %}
+
+{% block content %}
+<div class="edit-container">
+    <h1>{% if article %}Редактирование статьи{% else %}Новая статья{% endif %}</h1>
+
+    <form method="POST" class="article-form">
+        <div class="form-group">
+            <label for="title">Заголовок</label>
+            <input type="text" id="title" name="title" value="{{ article.title if article else '' }}" required
+                class="form-control">
+        </div>
+
+        <div class="form-row">
+            <div class="form-group col-half">
+                <label for="category_id">Категория</label>
+                <select name="category_id" id="category_id" class="form-control">
+                    <option value="">-- Без категории --</option>
+                    {% for category in categories %}
+                    <option value="{{ category.id }}" {% if article and article.category_id==category.id %}selected{%
+                        endif %}>
+                        {{ category.name }}
+                    </option>
+                    {% if category.children %}
+                    {% for child in category.children %}
+                    <option value="{{ child.id }}" {% if article and article.category_id==child.id %}selected{% endif
+                        %}>
+                        &nbsp;&nbsp;↳ {{ child.name }}
+                    </option>
+                    {% endfor %}
+                    {% endif %}
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group col-half">
+                <label>Теги (через запятую или клик мышкой в будущем)</label>
+                <!-- Temporary simple implementation for tags management - UI will be improved later -->
+                <div class="tags-selector">
+                    {% for tag in tags %}
+                    <label class="tag-checkbox">
+                        <input type="checkbox" name="tags" value="{{ tag.id }}" {% if article and tag in article.tags
+                            %}checked{% endif %}>
+                        <span class="tag tag-{{ tag.tag_type }}">{{ tag.name }}</span>
+                    </label>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="short_desc">Краткое описание</label>
+            <textarea id="short_desc" name="short_desc" rows="2"
+                class="form-control">{{ article.short_desc if article else '' }}</textarea>
+        </div>
+
+        <div class="form-group">
+            <label for="content">Содержание (Markdown)</label>
+            <div class="markdown-editor">
+                <textarea id="content" name="content" rows="10"
+                    class="form-control code-font">{{ article.content if article else '' }}</textarea>
+            </div>
+            <p class="help-text">Поддерживается Markdown. <a href="https://www.markdownguide.org/cheat-sheet/"
+                    target="_blank">Справка</a></p>
+        </div>
+
+        <div class="form-group">
+            <label for="solution">Решение (Markdown)</label>
+            <div class="markdown-editor">
+                <textarea id="solution" name="solution" rows="5"
+                    class="form-control code-font">{{ article.solution if article else '' }}</textarea>
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">💾 Сохранить</button>
+            <a href="{{ url_for('articles.view', id=article.id) if article else url_for('main.index') }}"
+                class="btn btn-secondary">Отмена</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
