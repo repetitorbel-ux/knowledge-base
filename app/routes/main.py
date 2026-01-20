@@ -11,15 +11,16 @@ def index():
     query = request.args.get('q', '')
     page = request.args.get('page', 1, type=int)
     
+    # Fetch root categories for sidebar
+    categories = Category.query.filter_by(parent_id=None).order_by(Category.sort_order).all()
+    
     if query:
         # Full-text search using FTS5
         articles = Article.search(query, page=page)
     else:
         articles = Article.query.order_by(
             Article.updated_at.desc()
-        ).paginate(page=page, per_page=20)
-    
-    categories = Category.query.filter_by(parent_id=None).all()
+        ).paginate(page=page, per_page=10)
     
     return render_template('index.html', 
                          articles=articles, 
