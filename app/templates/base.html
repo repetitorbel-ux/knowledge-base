@@ -26,6 +26,8 @@
                 <span class="user-info">👤 {{ current_user.username }}</span>
                 {% if current_user.role == 'admin' %}
                 <a href="{{ url_for('articles.create') }}" class="btn-sm" style="text-decoration:none;">➕ Статья</a>
+                <a href="{{ url_for('categories.manage') }}" class="btn-sm" style="text-decoration:none;">📂
+                    Категории</a>
                 {% endif %}
                 <a href="{{ url_for('auth.logout') }}">Выход</a>
                 {% else %}

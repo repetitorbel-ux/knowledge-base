@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block title %}Управление категориями — База знаний{% endblock %}
+
+{% block content %}
+<div class="edit-container" style="max-width: 1000px;">
+    <div class="header-actions"
+        style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+        <h1>Управление категориями</h1>
+        <a href="{{ url_for('categories.create') }}" class="btn btn-primary">➕ Новая категория</a>
+    </div>
+
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Иконка</th>
+                <th>Название</th>
+                <th>Родитель</th>
+                <th>Подкатегорий</th>
+                <th>Статей</th>
+                <th>Действия</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for category in categories %}
+            <tr>
+                <td>{{ category.id }}</td>
+                <td style="font-size: 1.5rem; text-align: center;">{{ category.icon }}</td>
+                <td>
+                    <a href="{{ url_for('categories.view', id=category.id) }}" style="font-weight: bold;">
+                        {{ category.name }}
+                    </a>
+                </td>
+                <td>
+                    {% if category.parent %}
+                    <span class="badge">{{ category.parent.name }}</span>
+                    {% else %}
+                    <span class="text-muted">—</span>
+                    {% endif %}
+                </td>
+                <td style="text-align: center;">{{ category.children.count() }}</td>
+                <td style="text-align: center;">{{ category.articles.count() }}</td>
+                <td class="actions">
+                    <a href="{{ url_for('categories.edit', id=category.id) }}" class="btn-icon"
+                        title="Редактировать">✏️</a>
+
+                    {% if category.children.count() == 0 and category.articles.count() == 0 %}
+                    <form action="{{ url_for('categories.delete', id=category.id) }}" method="POST"
+                        style="display:inline;" onsubmit="return confirm('Удалить категорию {{ category.name }}?')">
+                        <button type="submit" class="btn-icon delete" title="Удалить">🗑️</button>
+                    </form>
+                    {% else %}
+                    <span class="btn-icon disabled" title="Нельзя удалить (содержит элементы)">🔒</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<style>
+    /* Simple Table Styles */
+    .data-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 1rem;
+    }
+
+    .data-table th,
+    .data-table td {
+        padding: 1rem;
+        border-bottom: 1px solid var(--border-color);
+        text-align: left;
+    }
+
+    .data-table th {
+        background-color: #f8f9fa;
+        font-weight: 600;
+    }
+
+    .data-table tr:hover {
+        background-color: #f1f2f6;
+    }
+
+    .badge {
+        background-color: #e2e6ea;
+        padding: 0.2rem 0.5rem;
+        border-radius: 4px;
+        font-size: 0.9em;
+    }
+
+    .text-muted {
+        color: #999;
+    }
+
+    .actions {
+        display: flex;
+        gap: 0.5rem;
+    }
+
+    .btn-icon {
+        background: none;
+        border: none;
+        cursor: pointer;
+        font-size: 1.2rem;
+        text-decoration: none;
+        padding: 0.2rem;
+    }
+
+    .btn-icon.delete:hover {
+        transform: scale(1.1);
+    }
+
+    .btn-icon.disabled {
+        opacity: 0.3;
+        cursor: not-allowed;
+    }
+</style>
+{% endblock %}
