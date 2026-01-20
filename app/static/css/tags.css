@@ -1,0 +1,46 @@
+/* Tags Cloud and Active States */
+.sidebar-section {
+    margin-bottom: 2rem;
+}
+
+.tags-cloud {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.tags-cloud .tag {
+    text-decoration: none;
+    transition: opacity 0.2s;
+}
+
+.tags-cloud .tag:hover {
+    opacity: 0.8;
+}
+
+.tags-cloud .tag.active {
+    box-shadow: 0 0 0 2px var(--primary-color);
+}
+
+.reset-filter {
+    display: inline-block;
+    margin-bottom: 1rem;
+    color: var(--danger-color);
+    text-decoration: none;
+    font-size: 0.9rem;
+}
+
+.reset-filter:hover {
+    text-decoration: underline;
+}
+
+/* Make article tags clickable links now */
+.article-card .tag {
+    color: #fff;
+    text-decoration: none;
+    transition: opacity 0.2s;
+}
+
+.article-card .tag:hover {
+    opacity: 0.8;
+}

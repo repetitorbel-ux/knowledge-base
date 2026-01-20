@@ -5,18 +5,35 @@
 {% block content %}
 <div class="page-layout">
     <aside class="sidebar">
-        <h3>Категории</h3>
-        {% from "macros/category.html" import render_category %}
-        <ul class="category-tree">
-            {% for category in categories %}
-            {{ render_category(category) }}
-            {% endfor %}
-        </ul>
+        <div class="sidebar-section">
+            <h3>Категории</h3>
+            {% from "macros/category.html" import render_category %}
+            <ul class="category-tree">
+                {% for category in categories %}
+                {{ render_category(category) }}
+                {% endfor %}
+            </ul>
+        </div>
+
+        <div class="sidebar-section">
+            <h3>Теги</h3>
+            <div class="tags-cloud">
+                {% for tag in tags %}
+                <a href="{{ url_for('main.index', tag=tag.name) }}"
+                    class="tag tag-{{ tag.tag_type }} {% if current_tag == tag.name %}active{% endif %}">
+                    {{ tag.name }}
+                </a>
+                {% endfor %}
+            </div>
+        </div>
     </aside>
 
     <section class="content">
         {% if query %}
         <h1>Результаты поиска: "{{ query }}"</h1>
+        {% elif current_tag %}
+        <h1>Статьи с тегом: <span class="tag tag-primary">{{ current_tag }}</span></h1>
+        <a href="{{ url_for('main.index') }}" class="reset-filter">✕ Сбросить фильтр</a>
         {% else %}
         <h1>Последние статьи</h1>
         {% endif %}
@@ -34,7 +51,8 @@
                     <span class="category">{{ article.category.name }}</span>
                     {% endif %}
                     {% for tag in article.tags %}
-                    <span class="tag tag-{{ tag.tag_type }}">{{ tag.name }}</span>
+                    <a href="{{ url_for('main.index', tag=tag.name) }}" class="tag tag-{{ tag.tag_type }}">{{ tag.name
+                        }}</a>
                     {% endfor %}
                 </div>
             </article>
@@ -44,11 +62,11 @@
         <!-- Pagination -->
         <div class="pagination">
             {% if articles.has_prev %}
-            <a href="{{ url_for('main.index', page=articles.prev_num, q=query) }}">← Назад</a>
+            <a href="{{ url_for('main.index', page=articles.prev_num, q=query, tag=current_tag) }}">← Назад</a>
             {% endif %}
             <span>Страница {{ articles.page }} из {{ articles.pages }}</span>
             {% if articles.has_next %}
-            <a href="{{ url_for('main.index', page=articles.next_num, q=query) }}">Далее →</a>
+            <a href="{{ url_for('main.index', page=articles.next_num, q=query, tag=current_tag) }}">Далее →</a>
             {% endif %}
         </div>
         {% else %}
