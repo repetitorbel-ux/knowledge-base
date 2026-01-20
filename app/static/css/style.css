@@ -29,7 +29,7 @@ body {
 /* Header */
 .header {
     background-color: #fff;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
     padding: 1rem 0;
 }
 
@@ -86,7 +86,7 @@ body {
     background: #fff;
     padding: 1rem;
     border-radius: 8px;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
 }
 
 .category-tree ul {
@@ -94,7 +94,7 @@ body {
     padding-left: 1rem;
 }
 
-.category-tree > ul {
+.category-tree>ul {
     padding-left: 0;
 }
 
@@ -114,7 +114,7 @@ body {
     background: #fff;
     padding: 1.5rem;
     border-radius: 8px;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
     margin-bottom: 1.5rem;
 }
 
@@ -147,10 +147,25 @@ body {
     color: #fff;
 }
 
-.tag-type { background-color: var(--danger-color); }
-.tag-system { background-color: var(--accent-color); }
-.tag-area { background-color: var(--warning-color); }
-.tag-status { background-color: var(--success-color); }
+.tag-type {
+    background-color: var(--danger-color);
+}
+
+.tag-system {
+    background-color: var(--accent-color);
+}
+
+.tag-area {
+    background-color: var(--warning-color);
+}
+
+.tag-status {
+    background-color: var(--success-color);
+}
+
+.tag-secondary {
+    background-color: #95a5a6;
+}
 
 /* Pagination */
 .pagination {
@@ -174,7 +189,7 @@ body {
     background: #fff;
     padding: 2rem;
     border-radius: 8px;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
 }
 
 .article-header {
@@ -183,7 +198,8 @@ body {
     padding-bottom: 1rem;
 }
 
-.article-content, .article-solution {
+.article-content,
+.article-solution {
     margin-bottom: 2rem;
 }
 

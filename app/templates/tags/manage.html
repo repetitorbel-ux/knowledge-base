@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}Управление тегами — База знаний{% endblock %}
+
+{% block content %}
+<div class="edit-container" style="max-width: 800px;">
+    <div class="header-actions"
+        style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+        <h1>Управление тегами</h1>
+        <a href="{{ url_for('tags.create') }}" class="btn btn-primary">➕ Новый тег</a>
+    </div>
+
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Тег</th>
+                <th>Тип</th>
+                <th>Класс CSS</th>
+                <th>Статей</th>
+                <th>Действия</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for tag in tags %}
+            <tr>
+                <td>{{ tag.id }}</td>
+                <td>
+                    <span class="tag tag-{{ tag.tag_type }}">{{ tag.name }}</span>
+                </td>
+                <td>{{ tag.tag_type }}</td>
+                <td><code>.tag-{{ tag.tag_type }}</code></td>
+                <td style="text-align: center;">{{ tag.articles.count() }}</td>
+                <td class="actions">
+                    <a href="{{ url_for('tags.edit', id=tag.id) }}" class="btn-icon" title="Редактировать">✏️</a>
+
+                    <form action="{{ url_for('tags.delete', id=tag.id) }}" method="POST" style="display:inline;"
+                        onsubmit="return confirm('Удалить тег {{ tag.name }}?')">
+                        <button type="submit" class="btn-icon delete" title="Удалить">🗑️</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<style>
+    /* Reusing table styles from categories/manage.html - ideally should be in common CSS */
+    .data-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 1rem;
+    }
+
+    .data-table th,
+    .data-table td {
+        padding: 1rem;
+        border-bottom: 1px solid var(--border-color);
+        text-align: left;
+    }
+
+    .data-table th {
+        background-color: #f8f9fa;
+        font-weight: 600;
+    }
+
+    .actions {
+        display: flex;
+        gap: 0.5rem;
+    }
+
+    .btn-icon {
+        background: none;
+        border: none;
+        cursor: pointer;
+        font-size: 1.2rem;
+        text-decoration: none;
+        padding: 0.2rem;
+    }
+
+    .btn-icon.delete:hover {
+        transform: scale(1.1);
+    }
+</style>
+{% endblock %}

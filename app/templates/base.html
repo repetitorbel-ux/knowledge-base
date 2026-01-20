@@ -28,6 +28,7 @@
                 <a href="{{ url_for('articles.create') }}" class="btn-sm" style="text-decoration:none;">➕ Статья</a>
                 <a href="{{ url_for('categories.manage') }}" class="btn-sm" style="text-decoration:none;">📂
                     Категории</a>
+                <a href="{{ url_for('tags.manage') }}" class="btn-sm" style="text-decoration:none;">🏷️ Теги</a>
                 {% endif %}
                 <a href="{{ url_for('auth.logout') }}">Выход</a>
                 {% else %}

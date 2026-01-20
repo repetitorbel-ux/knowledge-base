@@ -32,11 +32,13 @@ def create_app(config_name='default'):
     from app.routes.articles import articles_bp
     from app.routes.categories import categories_bp
     from app.routes.auth import auth_bp
+    from app.routes.tags import tags_bp
     
     app.register_blueprint(main_bp)
     app.register_blueprint(articles_bp, url_prefix='/articles')
     app.register_blueprint(categories_bp, url_prefix='/categories')
     app.register_blueprint(auth_bp, url_prefix='/auth')
+    app.register_blueprint(tags_bp, url_prefix='/tags')
     
     # Create database tables
     with app.app_context():

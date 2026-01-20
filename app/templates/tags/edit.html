@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block title %}
+{% if tag %}Редактирование тега{% else %}Новый тег{% endif %} — База знаний
+{% endblock %}
+
+{% block content %}
+<div class="edit-container" style="max-width: 600px;">
+    <h1>{% if tag %}Редактирование тега{% else %}Новый тег{% endif %}</h1>
+
+    <form method="POST" class="auth-form">
+        <div class="form-group">
+            <label for="name">Название</label>
+            <input type="text" id="name" name="name" value="{{ tag.name if tag else '' }}" required autofocus>
+        </div>
+
+        <div class="form-group">
+            <label for="tag_type">Тип (Цвет)</label>
+            <select name="tag_type" id="tag_type" class="form-control" onchange="updatePreview()">
+                <option value="system" {% if tag and tag.tag_type=='system' %}selected{% endif %}>System (Синий)
+                </option>
+                <option value="area" {% if tag and tag.tag_type=='area' %}selected{% endif %}>Area (Оранжевый)</option>
+                <option value="type" {% if tag and tag.tag_type=='type' %}selected{% endif %}>Type (Красный)</option>
+                <option value="status" {% if tag and tag.tag_type=='status' %}selected{% endif %}>Status (Зеленый)
+                </option>
+                <option value="secondary" {% if tag and tag.tag_type=='secondary' %}selected{% endif %}>Secondary
+                    (Серый)</option>
+            </select>
+            <p class="help-text">Определяет цвет тега.</p>
+        </div>
+
+        <div class="form-group">
+            <label>Предпросмотр:</label>
+            <div style="padding: 1rem; border: 1px dashed #ccc; border-radius: 4px; display: inline-block;">
+                <span id="tag-preview" class="tag tag-system">Тег</span>
+            </div>
+        </div>
+
+        <!-- Hidden color field since we use tag_type for color now, but model requires it -->
+        <input type="hidden" name="color" value="secondary">
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">💾 Сохранить</button>
+            <a href="{{ url_for('tags.manage') }}" class="btn btn-secondary">Отмена</a>
+        </div>
+    </form>
+</div>
+
+<script>
+    function updatePreview() {
+        const nameInput = document.getElementById('name');
+        const typeSelect = document.getElementById('tag_type');
+        const preview = document.getElementById('tag-preview');
+
+        preview.textContent = nameInput.value || 'Тег';
+        preview.className = 'tag tag-' + typeSelect.value;
+    }
+
+    document.getElementById('name').addEventListener('input', updatePreview);
+    // Initialize
+    updatePreview();
+</script>
+{% endblock %}
