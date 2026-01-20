@@ -17,20 +17,20 @@ def view(id):
     # Render Markdown
     md_extensions = ['fenced_code', 'tables', 'nl2br']
     
+    # Allow specific tags and attributes for safety
+    allowed_tags = list(bleach.sanitizer.ALLOWED_TAGS) + [
+        'p', 'br', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 
+        'table', 'thead', 'tbody', 'tr', 'th', 'td',
+        'pre', 'code', 'img', 'blockquote', 'ul', 'ol', 'li', 'hr'
+    ]
+    allowed_attrs = {
+        '*': ['class', 'id'],
+        'img': ['src', 'alt', 'title'],
+        'a': ['href', 'title', 'target']
+    }
+    
     content_html = None
     if article.content:
-        # Allow specific tags and attributes for safety
-        allowed_tags = bleach.sanitizer.ALLOWED_TAGS + [
-            'p', 'br', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 
-            'table', 'thead', 'tbody', 'tr', 'th', 'td',
-            'pre', 'code', 'img', 'blockquote', 'ul', 'ol', 'li', 'hr'
-        ]
-        allowed_attrs = {
-            '*': ['class', 'id'],
-            'img': ['src', 'alt', 'title'],
-            'a': ['href', 'title', 'target']
-        }
-        
         raw_html = markdown.markdown(article.content, extensions=md_extensions)
         content_html = bleach.clean(raw_html, tags=allowed_tags, attributes=allowed_attrs)
 
