@@ -80,6 +80,14 @@
             <button type="submit" class="btn btn-primary">💾 Сохранить</button>
             <a href="{{ url_for('articles.view', id=article.id) if article else url_for('main.index') }}"
                 class="btn btn-secondary">Отмена</a>
+
+            {% if article %}
+            <button type="submit" formaction="{{ url_for('articles.delete', id=article.id) }}" class="btn btn-danger"
+                style="margin-left: auto;"
+                onclick="return confirm('Вы уверены, что хотите удалить эту статью? Это действие нельзя отменить.')">
+                🗑️ Удалить статью
+            </button>
+            {% endif %}
         </div>
     </form>
 </div>

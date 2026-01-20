@@ -55,6 +55,21 @@
                         }}</a>
                     {% endfor %}
                 </div>
+
+                {% if current_user.is_authenticated and current_user.role == 'admin' %}
+                <div class="card-actions"
+                    style="margin-top: 1rem; padding-top: 0.5rem; border-top: 1px solid #eee; display: flex; gap: 0.5rem; justify-content: flex-end;">
+                    <a href="{{ url_for('articles.edit', id=article.id) }}" class="btn-sm"
+                        style="background: #95a5a6; color: white; text-decoration: none; padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.8em;">✏️
+                        Ред.</a>
+                    <form action="{{ url_for('articles.delete', id=article.id) }}" method="POST" style="display:inline;"
+                        onsubmit="return confirm('Удалить статью {{ article.title }}?')">
+                        <button type="submit" class="btn-sm"
+                            style="background: #e74c3c; color: white; border: none; padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.8em; cursor: pointer;">🗑️
+                            Уд.</button>
+                    </form>
+                </div>
+                {% endif %}
             </article>
             {% endfor %}
         </div>
